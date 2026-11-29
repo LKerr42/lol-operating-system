@@ -1,6 +1,7 @@
 #include <lib/stdio/format.h>
-
 #include <lib/stdio/number.h>
+
+#include <drivers/video/vga.h>
 
 int vformat(output_format_t *out_format, size_t size, const char *format, va_list ap) {
     size_t written = 0;
@@ -17,6 +18,7 @@ int vformat(output_format_t *out_format, size_t size, const char *format, va_lis
                 case '%':
                     output_char(out_format, '%');
                     break;
+                case 'd':
                 case 'i':
                     int_to_string(
                         buffer,
@@ -61,6 +63,7 @@ int vformat(output_format_t *out_format, size_t size, const char *format, va_lis
                     written +=
                         output_string(out_format, buffer);
                     break;
+                case 'B':
                 case 'b':
                     int_to_string(
                         buffer,
@@ -72,6 +75,7 @@ int vformat(output_format_t *out_format, size_t size, const char *format, va_lis
                     written +=
                         output_string(out_format, buffer);
                     break;
+                case 'F':
                 case 'f':
                     float_to_string(
                         buffer,
@@ -88,7 +92,7 @@ int vformat(output_format_t *out_format, size_t size, const char *format, va_lis
 
                     while (is_numeric(*format)) {
                         fl_precision *= (10 * i);
-                        fl_precision += *format + '0';
+                        fl_precision += (int)(*format - '0');
                         i++;
                         format++;
                     }

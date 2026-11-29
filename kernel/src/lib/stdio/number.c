@@ -73,7 +73,8 @@ size_t float_to_string(
     size_t i = 0;
 
     if (value < 0.0f) {
-        buffer[i++] = '-';
+        buffer[i] = '-';
+        i++;
         value = -value;
     }
 
@@ -95,7 +96,7 @@ size_t float_to_string(
 
         for (int p = 0; p < precision; p++) {
             frac_part *= 10.0f;
-            int digit = (int)frac_part;
+            unsigned int digit = (unsigned)frac_part;
 
             buffer[i] = lowercase_digits[digit];
             i++;
