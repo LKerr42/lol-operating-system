@@ -1,6 +1,10 @@
 #include <arch/x86_64/idt/idt.h>
 #include <arch/x86_64/idt/trap_frame.h>
 #include <arch/x86_64/idt/exceptions.h>
+#include <arch/x86_64/pic.h>
+
+#include <drivers/video/vga.h>
+#include <arch/x86_64/io.h>
 
 extern void _load_IDT(idtr_t *idt_desc);
 
@@ -33,13 +37,17 @@ void set_idt_gate(
 }
 
 void init_IDT() {
-    //setup table
+    // -- setup table --
+    //exceptions
     set_idt_gate(_isr0, 0, INTERUPT_GATE, 0);
     set_idt_gate(_isr6, 6, INTERUPT_GATE, 0);
     set_idt_gate(_isr8, 8, INTERUPT_GATE, 1);
     set_idt_gate(_isr13, 13, INTERUPT_GATE, 0);
     set_idt_gate(_isr14, 14, INTERUPT_GATE, 0);
     set_idt_gate(_isr19, 19, INTERUPT_GATE, 0);
+
+    //IQRs
+    set_idt_gate(_isr33, 33, USER_INTERRUPT_GATE, 0);
 
     //set descriptor
     idtr = (idtr_t){
@@ -53,6 +61,23 @@ void init_IDT() {
 void isr_handler(trap_frame_t* trap_frame) { 
     //hardware interupts, needs PIC to work
     if (trap_frame->interrupt_num >= 32 && trap_frame->interrupt_num <= 47) {
+
+        pic_send_eoi(trap_frame->interrupt_num - 32);
+
+        //vga_putch('r');
+
+        switch (trap_frame->interrupt_num) { 
+            case 33:
+                uint8_t scancode = io_inb(0x60);
+
+                // Temporary debugging output
+                vga_putch('0' + (scancode & 0x0F));
+
+                break;
+
+            default:
+                break;
+        }
 
     } else if (trap_frame->interrupt_num < 32) { //cpu execptions
         

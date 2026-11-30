@@ -25,12 +25,16 @@ typedef struct {
     uint64_t base;
 } __attribute__((packed)) idtr_t;
 
+// exception stubs
 extern void _isr0(void);
 extern void _isr6(void);
 extern void _isr8(void);
 extern void _isr13(void);
 extern void _isr14(void);
 extern void _isr19(void);
+
+//IQR stubs
+extern void _isr33(void);
 
 void init_IDT();
 void set_idt_gate(

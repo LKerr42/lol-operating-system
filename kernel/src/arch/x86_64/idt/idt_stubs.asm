@@ -71,9 +71,13 @@ isr_common_stub:
     add rsp, 16
     iretq   ; return
 
-ISR_NOERR 0
-ISR_NOERR 6
-ISR_ERR   8
-ISR_ERR   13
-ISR_ERR   14
-ISR_NOERR 19
+; exception interupts 
+ISR_NOERR 0     ; divide error
+ISR_NOERR 6     ; invalid opcode
+ISR_ERR   8     ; double fault
+ISR_ERR   13    ; general protection fault
+ISR_ERR   14    ; page fault
+ISR_NOERR 19    ; SIMD float exception
+
+; IRQs
+ISR_NOERR 33    ; IRQ1 (keyboard)
