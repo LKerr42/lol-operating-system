@@ -36,6 +36,7 @@
 #define TXT_WHITE 0xF
 
 #include <lib/stdio.h>
+#include <lib/stdio/format.h>
 
 size_t vga_printf(const char *format, ...);
 void vga_putch(char ch);

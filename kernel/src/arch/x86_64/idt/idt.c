@@ -3,7 +3,7 @@
 #include <arch/x86_64/idt/exceptions.h>
 #include <arch/x86_64/pic.h>
 
-#include <drivers/video/vga.h>
+#include <drivers/keyboard/keyboard.h>
 #include <arch/x86_64/io.h>
 
 extern void _load_IDT(idtr_t *idt_desc);
@@ -60,12 +60,8 @@ void init_IDT() {
 }
 
 void isr_handler(trap_frame_t* trap_frame) { 
-    //vga_putch('r');
-
     //hardware interupts, needs PIC to work
     if (trap_frame->interrupt_num >= 32 && trap_frame->interrupt_num <= 47) {
-
-        vga_putch('h');
 
         switch (trap_frame->interrupt_num) { 
             case 32:
@@ -75,12 +71,7 @@ void isr_handler(trap_frame_t* trap_frame) {
                 break;
 
             case 33:
-                vga_printch("p");
-
-                uint8_t scancode = io_inb(0x60);
-
-                // Temporary debugging output
-                vga_putch('0' + (scancode & 0x0F));
+                keyboard_irq_handler();
 
                 break;
 

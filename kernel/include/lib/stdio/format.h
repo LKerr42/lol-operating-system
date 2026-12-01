@@ -14,6 +14,7 @@ typedef struct {
 
 typedef struct {
     void (*putchar)(char c, void *context);
+    void (*removechar)(void *context);
     void *context;
 } output_format_t;
 

@@ -25,6 +25,7 @@ int vsnprintf(char* dest, size_t size, const char *format, va_list ap)
 
     output_format_t buffer_output = {
         .putchar = buffer_putch,
+        .removechar = NULL,
         .context = &out
     };
 

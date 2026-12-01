@@ -1,37 +1,8 @@
 #include <drivers/video/vga.h>
 
-#include <lib/stdio/format.h>
-
 static int cursor = 0;
 static volatile char *vga = (char *)0xB8000;
 static int standard_format = BG_BLUE | TXT_WHITE;
-
-static void vga_output_putchar(char c, void *context) {
-    vga_putch(c);
-}
-
-static output_format_t vga_output = {
-    .putchar = vga_output_putchar,
-    .context = NULL
-};
-
-size_t vga_printf(const char *format, ...) {
-    va_list args;
-
-    va_start(args, format);
-
-    size_t chars_written = 
-        vformat(
-            &vga_output,
-            (size_t)4000,
-            format,
-            args
-        );
-    
-    va_end(args);
-
-    return chars_written;
-}
 
 static void update_cursor() {
     __asm__ volatile (
@@ -60,6 +31,44 @@ static void update_cursor() {
         : "r" (cursor>>1)
         : "rax", "rbx", "rdx"
     );
+}
+
+static void vga_output_putchar(char c, void *context) {
+    vga_putch(c);
+}
+
+static void vga_backspace(void *context) { //TODO: add handling for backspacing into a new line
+    if (cursor > 0) {
+        cursor -= 2;
+
+        vga[cursor] = '\0';
+        vga[cursor+1] = standard_format;
+        update_cursor();
+    }
+}
+
+output_format_t vga_output = {
+    .putchar = vga_output_putchar,
+    .removechar = vga_backspace,
+    .context = NULL
+};
+
+size_t vga_printf(const char *format, ...) {
+    va_list args;
+
+    va_start(args, format);
+
+    size_t chars_written = 
+        vformat(
+            &vga_output,
+            (size_t)4000,
+            format,
+            args
+        );
+    
+    va_end(args);
+
+    return chars_written;
 }
 
 void vga_print(const char* msg, int frmt) {

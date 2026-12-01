@@ -1,5 +1,6 @@
 #include <drivers/video/vga.h>
 #include <drivers/keyboard/ps2.h>
+#include <drivers/keyboard/keyboard.h>
 
 #include <arch/x86_64/boot_data.h>
 //#include <arch/x86_64/cpu/cpu.h>
@@ -7,7 +8,9 @@
 #include <arch/x86_64/idt/idt.h>
 #include <arch/x86_64/pic.h>
 
-#include <arch/x86_64/io.h>
+//#include <arch/x86_64/io.h>
+
+extern output_format_t vga_output;
 
 void kernel_main(boot_info_t *boot_info) {
     vga_printf("lolOS Operating System\n");
@@ -24,17 +27,15 @@ void kernel_main(boot_info_t *boot_info) {
 
     init_PS2();
 
-    //pic_unmask(0);
-    //pic_unmask(1);
-
-    io_outb(0x64, 0x20);
-
-    uint8_t config = io_inb(0x60);
-    vga_printf("PS/2 config: %b\n", config);
-
     __asm__ volatile ("sti" ::: "memory"); //sti();
 
     for (;;) {
+        uint8_t scancode;
+
+        while (keyboard_buffer_pop(&scancode)) {
+            keyboard_process_scancode(&vga_output, scancode);
+        }
+
         __asm__ volatile ("hlt");
     }
 }
