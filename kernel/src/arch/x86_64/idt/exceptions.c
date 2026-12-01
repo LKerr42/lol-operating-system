@@ -15,7 +15,7 @@ void cpu_exception_handler(
 
     vga_printf("Execption: %s\n", msg);
     vga_printf("Vector: %u\n", vector);
-    vga_printf("Error Code: %u\n", err_code);
+    vga_printf("Error Code: 0x%X\n", err_code);
     vga_printf("RIP: 0x%X\n", rip);
     vga_printf("CS: 0x%X\n", cs);
     vga_printf("RFLAGS: 0b%b\n", rflags);

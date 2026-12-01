@@ -83,6 +83,19 @@ void vga_print(const char* msg, int frmt) {
     update_cursor();
 }
 
+void vga_printch(char *ch) {
+    if (*ch == '\n') {
+        cursor += 160 - (cursor % 160);
+    } else {
+        vga[cursor] = *ch;
+        vga[cursor+1] = standard_format;
+
+        cursor += 2;
+    }
+
+    update_cursor();
+}
+
 void vga_putch(char ch) {
     if (ch == '\n') {
         cursor += 160 - (cursor % 160);

@@ -18,5 +18,6 @@
 
 void remap_PIC();
 void pic_send_eoi(uint8_t irq);
+void pic_unmask(uint8_t interupt_line);
 
 #endif

@@ -80,4 +80,5 @@ ISR_ERR   14    ; page fault
 ISR_NOERR 19    ; SIMD float exception
 
 ; IRQs
+ISR_NOERR 32    ; IRQ0 (timer)
 ISR_NOERR 33    ; IRQ1 (keyboard)

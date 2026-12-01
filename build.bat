@@ -82,6 +82,7 @@ for /r "%SRC_DIR%" %%F in (*.c) do (
 
     x86_64-elf-gcc !CFLAGS! ^
         -I "%~dp0kernel/include" ^
+        -I "%~dp0kernel/src" ^
         -c "%%F" ^
         -o "!OBJ_FILE!"
 
@@ -146,4 +147,6 @@ if errorlevel 1 (
     exit /b 1
 )
 
-qemu-system-x86_64 -drive format=raw,file=os.img
+qemu-system-x86_64 ^
+    -drive format=raw,file=os.img ^
+    -machine i8042=on 

@@ -47,7 +47,8 @@ void init_IDT() {
     set_idt_gate(_isr19, 19, INTERUPT_GATE, 0);
 
     //IQRs
-    set_idt_gate(_isr33, 33, USER_INTERRUPT_GATE, 0);
+    set_idt_gate(_isr32, 32, INTERUPT_GATE, 0);
+    set_idt_gate(_isr33, 33, INTERUPT_GATE, 0);
 
     //set descriptor
     idtr = (idtr_t){
@@ -59,15 +60,23 @@ void init_IDT() {
 }
 
 void isr_handler(trap_frame_t* trap_frame) { 
+    //vga_putch('r');
+
     //hardware interupts, needs PIC to work
     if (trap_frame->interrupt_num >= 32 && trap_frame->interrupt_num <= 47) {
 
-        pic_send_eoi(trap_frame->interrupt_num - 32);
-
-        //vga_putch('r');
+        vga_putch('h');
 
         switch (trap_frame->interrupt_num) { 
+            case 32:
+                // Temporary debugging output
+                //vga_printch(".");
+
+                break;
+
             case 33:
+                vga_printch("p");
+
                 uint8_t scancode = io_inb(0x60);
 
                 // Temporary debugging output
@@ -78,6 +87,8 @@ void isr_handler(trap_frame_t* trap_frame) {
             default:
                 break;
         }
+
+        pic_send_eoi(trap_frame->interrupt_num - 32);
 
     } else if (trap_frame->interrupt_num < 32) { //cpu execptions
         

@@ -34,6 +34,7 @@ extern void _isr14(void);
 extern void _isr19(void);
 
 //IQR stubs
+extern void _isr32(void);
 extern void _isr33(void);
 
 void init_IDT();
