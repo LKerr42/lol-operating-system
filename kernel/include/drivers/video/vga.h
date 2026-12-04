@@ -48,11 +48,11 @@ void vga_putch(char ch);
 
 void vga_printch(char *ch);
 void vga_print(const char* msg, int frmt);
-
-void vga_set_std_format(int new_format);
 void vga_newline();
 void vga_clear();
+void vga_backspace(void *context);
 
+void vga_set_std_format(int new_format);
 void vga_set_cursor(int position);
 
 #endif

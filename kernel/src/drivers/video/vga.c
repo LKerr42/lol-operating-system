@@ -37,7 +37,7 @@ static void vga_output_putchar(char c, void *context) {
     vga_putch(c);
 }
 
-static void vga_backspace(void *context) { //TODO: add handling for backspacing into a new line
+void vga_backspace(void *context) { //TODO: add handling for backspacing into a new line
     if (cursor > 0) {
         cursor -= 2;
 
