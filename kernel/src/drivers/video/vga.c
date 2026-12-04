@@ -4,7 +4,7 @@ static int cursor = 0;
 static volatile char *vga = (char *)0xB8000;
 static int standard_format = BG_BLUE | TXT_WHITE;
 
-static void update_cursor() {
+static void __update_cursor() {
     __asm__ volatile (
         // Put cursor into BX
         "movw %w0, %%bx\n\t"
@@ -43,7 +43,7 @@ static void vga_backspace(void *context) { //TODO: add handling for backspacing 
 
         vga[cursor] = '\0';
         vga[cursor+1] = standard_format;
-        update_cursor();
+        __update_cursor();
     }
 }
 
@@ -89,7 +89,7 @@ void vga_print(const char* msg, int frmt) {
         msgIndx++;
         cursor += 2;
     }
-    update_cursor();
+    __update_cursor();
 }
 
 void vga_printch(char *ch) {
@@ -102,7 +102,7 @@ void vga_printch(char *ch) {
         cursor += 2;
     }
 
-    update_cursor();
+    __update_cursor();
 }
 
 void vga_putch(char ch) {
@@ -115,7 +115,53 @@ void vga_putch(char ch) {
         cursor += 2;
     }
 
-    update_cursor();
+    __update_cursor();
+}
+
+void vga_clear() {
+    for (int i = 0; i < 2000; i++) {
+        if (i % 2 == 0) {
+            memset(
+                (void *)(vga + i), 
+                (int)('\0'),
+                1
+            );
+        } else {
+            memset(
+                (void *)(vga + i), 
+                (int)(standard_format),
+                1
+            );
+        }
+    }
+
+    vga_set_cursor(0);
+}
+
+void vga_set_cursor(int position) {
+    switch (position) {
+        case VGA_CURSOR_LEFT:
+            cursor -= 2;
+            break;
+
+        case VGA_CURSOR_RIGHT:
+            cursor += 2;
+            break;
+
+        case VGA_CURSOR_UP:
+            cursor -= 160;
+            break;
+
+        case VGA_CURSOR_DOWN:
+            cursor += 160;
+            break;
+
+        default:
+            cursor = position;
+            break;
+    }
+
+    __update_cursor();
 }
 
 void vga_set_std_format(int new_format) {

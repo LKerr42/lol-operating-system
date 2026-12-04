@@ -50,6 +50,8 @@ static const char keyboard_map[128] = {
 
 typedef struct {
     int break_pending;
+    int arrow_pending;
+
     int left_shift;
     int right_shift;
     int caps_lock; 
@@ -57,8 +59,12 @@ typedef struct {
 
 static keyboard_state_t keyboard_state;
 
+void keyboard_process_scancode(
+    void (*handler)(uint8_t scancode), 
+    uint8_t scancode
+);
+
 void keyboard_irq_handler();
-void keyboard_process_scancode(output_format_t *out_form, uint8_t scancode);
 int keyboard_buffer_pop(uint8_t *scancode_ptr);
 
 #endif

@@ -38,6 +38,11 @@
 #include <lib/stdio.h>
 #include <lib/stdio/format.h>
 
+#define VGA_CURSOR_LEFT     -1
+#define VGA_CURSOR_RIGHT    -2
+#define VGA_CURSOR_UP       -10
+#define VGA_CURSOR_DOWN     -20
+
 size_t vga_printf(const char *format, ...);
 void vga_putch(char ch);
 
@@ -46,5 +51,8 @@ void vga_print(const char* msg, int frmt);
 
 void vga_set_std_format(int new_format);
 void vga_newline();
+void vga_clear();
+
+void vga_set_cursor(int position);
 
 #endif

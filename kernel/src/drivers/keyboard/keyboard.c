@@ -61,7 +61,10 @@ static char keyboard_scancode_to_ascii(
     return c;
 }
 
-void keyboard_process_scancode(output_format_t *out_form, uint8_t scancode) {
+void keyboard_process_scancode(
+    void (*handler)(uint8_t scancode), 
+    uint8_t scancode
+) {
     if (scancode == 0xF0) {
         keyboard_state.break_pending = 1;
         return;
@@ -72,41 +75,82 @@ void keyboard_process_scancode(output_format_t *out_form, uint8_t scancode) {
 
     //handle modifiers
     switch (scancode) {
-        case 0x12: // Left shift
-            keyboard_state.left_shift = !released;
-            return;
+        // case 0x12: // Left shift
+        //     keyboard_state.left_shift = !released;
+        //     return;
 
-        case 0x59: // Right shift
-            keyboard_state.right_shift = !released;
-            return;
+        // case 0x59: // Right shift
+        //     keyboard_state.right_shift = !released;
+        //     return;
 
-        case 0x58: // Caps lock
+        // case 0x58: // Caps lock
+        //     if (!released) {
+        //         keyboard_state.caps_lock = !keyboard_state.caps_lock;
+        //     }
+        //     return;
+
+        // case 0x66: //backspace
+        //     if (!released) {
+        //         out_form->removechar(out_form->context);
+        //     }
+        //     return;
+        case 0xE0: //arrow coming
             if (!released) {
-                keyboard_state.caps_lock = !keyboard_state.caps_lock;
+                keyboard_state.arrow_pending = !keyboard_state.arrow_pending;
             }
-            return;
-
-        case 0x66: //backspace
-            if (!released) {
-                out_form->removechar(out_form->context);
-            }
+            
             return;
     }
 
     if (released) return;
 
-    char c = keyboard_scancode_to_ascii(
-        scancode,
-        keyboard_state.left_shift || keyboard_state.right_shift,
-        keyboard_state.caps_lock
-    );
+    // if (keyboard_state.arrow_pending) {
+    //     switch (scancode) {
+    //         case 0x6B: //left arrow
+    //             vga_set_cursor(VGA_CURSOR_LEFT);
+    //             break;
 
-    if (c != 0) {
-        out_form->putchar(c, out_form->context);
-    }
+    //         case 0x74: //right arrow
+    //             vga_set_cursor(VGA_CURSOR_RIGHT);
+    //             break;
 
-    //temp
-    if (c == '\n') {
-        vga_printf("@s > ");
-    }
+    //         case 0x75: //up arrow, only for command scrolling
+    //             //vga_set_cursor(VGA_CURSOR_UP);
+    //             break;
+
+    //         case 0x72: //down arrow, only for command scrolling
+    //             //vga_set_cursor(VGA_CURSOR_DOWN);
+    //             break;
+
+    //         default:
+    //             break;
+    //     }
+
+    //     return;
+    // }
+
+    //vga_printf("%X ", scancode);
+
+    handler(scancode);
+
+    return;
+
+    // char c = keyboard_scancode_to_ascii(
+    //     scancode,
+    //     keyboard_state.left_shift || keyboard_state.right_shift,
+    //     keyboard_state.caps_lock
+    // );
+
+    // if (c != 0) {
+    //     out_form->putchar(c, out_form->context);
+    // } else {
+    //     vga_printf("%X ", scancode);
+
+    //     return;
+    // }
+
+    // //temp
+    // if (c == '\n') {
+    //     vga_printf("@s > ");
+    // }
 }
