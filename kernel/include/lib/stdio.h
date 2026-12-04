@@ -47,6 +47,8 @@ static const char keyboard_map[128] = {
 
     [0x29] = ' ',
     [0x5A] = '\n',
+    [0x0D] = '\t',
+    [0x66] = '\b'
 };
 
 char scancode_to_ascii(

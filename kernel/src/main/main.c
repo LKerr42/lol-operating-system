@@ -8,7 +8,7 @@
 #include <arch/x86_64/idt/idt.h>
 #include <arch/x86_64/pic.h>
 
-#include <main/shell.h>
+#include <main/shell/shell.h>
 
 //#include <arch/x86_64/io.h>
 

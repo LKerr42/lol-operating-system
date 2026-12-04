@@ -1,4 +1,4 @@
-#include <main/shell.h>
+#include <main/shell/shell.h>
 #include <lib/stdio.h>
 
 #include <drivers/video/vga.h>
@@ -6,7 +6,13 @@
 
 #include <stdint.h>
 
+static shell_input_t shell_input;
+
+static char argv_buffer[16][64];
+
 static void welcome_message() {
+    vga_clear();
+
     vga_printf("lolOS Operating System\n");
     vga_printf("Version 0.1; Copyright (C) 2026 Liam Kerr\n");
     vga_printf("~~  This is free software, and you are welcome to redistribute it\n");
@@ -15,40 +21,83 @@ static void welcome_message() {
     vga_printf("@s > ");
 }
 
+static void __clear_buffer() {
+    memset(
+        shell_input.buffer,
+        0,
+        256
+    );
+
+    shell_input.cursor = 0;
+    shell_input.length = 0;
+}
+
+static void shell_handle_char(char c) {
+    switch (c) {
+        case '\b': //backspace
+            if (shell_input.cursor == 0) return;
+            
+            int i = shell_input.cursor - 1;
+            while (shell_input.buffer[i] != '\0') {
+                shell_input.buffer[i] = shell_input.buffer[i+1];
+                i++;
+            }
+
+            shell_input.cursor--;
+            shell_input.length--;
+
+            vga_backspace(NULL);
+            
+            return;
+
+        case '\t': //tab
+            vga_printf("    ");
+            return;
+        
+        case '\n':
+            // __clear_buffer();
+            // vga_putch(c);
+            // vga_printf("@s > ");
+
+            vga_putch(c);
+
+            vga_printf(shell_input.buffer);
+
+            vga_printf("\n@s > ");
+
+            __clear_buffer();
+
+            break;
+
+        default:
+            shell_input.buffer[shell_input.cursor] = c;
+            shell_input.cursor++;
+            shell_input.length++;
+
+            vga_putch(c);
+
+            break;
+    }
+}
+
 static void shell_handle_scancode(
     uint8_t scancode, 
     keyboard_state_t* keyboard_state_ptr
 ) {
     //handle modifier scancode
-    switch (scancode) {
-        case 0x12: // Left shift
-            return;
-
-        case 0x59: // Right shift
-            return;
-
-        case 0x58: // Caps lock
-            return;
-
-        case 0x66: //backspace
-            vga_backspace(NULL);
-            
-            return;
-
-        case 0xD:
-            vga_printf("    ");
-            return;
-    }
+    if (scancode == 0x12 || scancode == 0x59 || scancode == 0x58) return;
 
     //handle arrows
     if (keyboard_state_ptr->arrow_pending) {
         switch (scancode) {
             case 0x6B: //left arrow
                 vga_set_cursor(VGA_CURSOR_LEFT);
+                shell_input.cursor--;
                 break;
 
             case 0x74: //right arrow
                 vga_set_cursor(VGA_CURSOR_RIGHT);
+                shell_input.cursor++;
                 break;
 
             case 0x75: //up arrow, only for command scrolling
@@ -73,17 +122,14 @@ static void shell_handle_scancode(
     );
 
     if (c != 0) {
-        vga_putch(c);
+        shell_handle_char(c);
     } else {
         vga_printf("%X ", scancode);
-
-        return;
     }
+}
 
-    //temp
-    if (c == '\n') {
-        vga_printf("@s > ");
-    }
+static void shell_parse_input(char* input) {
+    
 }
 
 int shell_main() {

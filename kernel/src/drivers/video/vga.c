@@ -37,14 +37,21 @@ static void vga_output_putchar(char c, void *context) {
     vga_putch(c);
 }
 
-void vga_backspace(void *context) { //TODO: add handling for backspacing into a new line
-    if (cursor > 0) {
-        cursor -= 2;
+static void __remove_char(int pos) {
+    vga[pos] = '\0';
+    vga[pos+1] = standard_format;
+}
 
-        vga[cursor] = '\0';
-        vga[cursor+1] = standard_format;
-        __update_cursor();
+void vga_backspace(void *context) { //TODO: add handling for backspacing into a new line
+    int i = cursor - 2;
+    while (vga[i] != '\0') {
+        vga[i] = vga[i+2];
+        i += 2;
     }
+
+    cursor -= 2;
+
+    __update_cursor();
 }
 
 output_format_t vga_output = {
@@ -119,7 +126,7 @@ void vga_putch(char ch) {
 }
 
 void vga_clear() {
-    for (int i = 0; i < 2000; i++) {
+    for (int i = 0; i < 4000; i++) {
         if (i % 2 == 0) {
             memset(
                 (void *)(vga + i), 
