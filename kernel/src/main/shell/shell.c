@@ -1,4 +1,6 @@
 #include <main/shell/shell.h>
+#include <main/shell/commands.h>
+
 #include <lib/stdio.h>
 
 #include <drivers/video/vga.h>
@@ -8,7 +10,7 @@
 
 static shell_input_t shell_input;
 
-static char argv_buffer[16][64];
+static char argv_buffer[64];
 
 static void welcome_message() {
     vga_clear();
@@ -30,6 +32,14 @@ static void __clear_buffer() {
 
     shell_input.cursor = 0;
     shell_input.length = 0;
+}
+
+static void shell_parse_input(char* input) {
+    if (strcmpb(input, "")) {
+        return;
+    }
+    
+    dispatch_command(1, &input);
 }
 
 static void shell_handle_char(char c) {
@@ -61,11 +71,12 @@ static void shell_handle_char(char c) {
 
             vga_putch(c);
 
-            vga_printf(shell_input.buffer);
-
-            vga_printf("\n@s > ");
-
+            shell_parse_input(shell_input.buffer);
             __clear_buffer();
+
+            //vga_printf(shell_input.buffer);
+
+            vga_printf("@s > ");
 
             break;
 
@@ -91,8 +102,11 @@ static void shell_handle_scancode(
     if (keyboard_state_ptr->arrow_pending) {
         switch (scancode) {
             case 0x6B: //left arrow
-                vga_set_cursor(VGA_CURSOR_LEFT);
-                shell_input.cursor--;
+                if (shell_input.length != 0) {
+                    vga_set_cursor(VGA_CURSOR_LEFT);
+                    shell_input.cursor--;
+                }
+
                 break;
 
             case 0x74: //right arrow
@@ -126,10 +140,6 @@ static void shell_handle_scancode(
     } else {
         vga_printf("%X ", scancode);
     }
-}
-
-static void shell_parse_input(char* input) {
-    
 }
 
 int shell_main() {

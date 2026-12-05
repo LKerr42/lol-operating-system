@@ -53,6 +53,17 @@ int strcmp(const char* str1, const char* str2)
     return 0;
 }
 
+int strcmpb(const char* str1, const char* str2) {
+    //'/0' is included in comparison, as it will always be less than an ascii char, it works to check if str1 ends early
+    for (int i = 0; i < strlen(str1) + 1; i++) { 
+        if (str1[i] != str2[i]) {
+            return 0;
+        } 
+    }
+
+    return 1;
+}
+
 char* strcpy(const char* dst, const char* src) 
 {
     return (char*)memcpy((void*)dst, (void*)src, strlen(src));
