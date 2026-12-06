@@ -43,6 +43,8 @@
 #define VGA_CURSOR_UP       -10
 #define VGA_CURSOR_DOWN     -20
 
+#define VGA_MAX_CURSOR_POS 4000
+
 size_t vga_printf(const char *format, ...);
 void vga_putch(char ch);
 

@@ -3,7 +3,7 @@
 #include <drivers/keyboard/keyboard.h>
 
 #include <arch/x86_64/boot_data.h>
-//#include <arch/x86_64/cpu/cpu.h>
+#include <arch/x86_64/cpu/cpu.h>
 #include <arch/x86_64/gdt.h>
 #include <arch/x86_64/idt/idt.h>
 #include <arch/x86_64/pic.h>
@@ -15,14 +15,25 @@
 extern output_format_t vga_output;
 
 void kernel_main(boot_info_t *boot_info) {
+    //init tables
     init_GDT();
     init_IDT();
 
+    //init keybaord
     remap_PIC();
-
     init_PS2();
 
-    __asm__ volatile ("sti" ::: "memory"); //sti();
+    //init state
+    enable_interupts();
 
-    shell_main();
+    //call shell and handle exit
+    int shell_exit_code =
+            shell_main();
+
+    vga_printf("Shell exited with code: %i\n", shell_exit_code);
+
+    // halt
+    for (;;) {
+        __asm__ volatile ("hlt");
+    }
 }

@@ -6,15 +6,102 @@ void command_lol(int argc, char **argv) {
 }
 
 void command_help(int argc, char **argv) {
-
+    vga_printf("Available commands:\n");
+    for (
+        int i = 0;
+        i < sizeof(commands) / sizeof(shell_command_t);
+        i++
+    ) {
+        vga_printf("    '%s': %s\n", commands[i].name, commands[i].desc);
+    }
 }
 
 void command_clear(int argc, char **argv) {
-
+    vga_clear();
 }
 
 void command_info(int argc, char **argv) {
+    vga_printf(
+        "\n"
+        "OS Name:         Liam's lolOS\n"
+        "OS Version:      0.1\n"
+        "OS Manufacturer: Liam Kerr\n"
+        "System Type:     x64-based PC\n"
+        "BIOS Version:    SeaBIOS (version rel-1.17.0)\n"
+        "\n"
+    );
+}
 
+void command_echo(int argc, char **argv) {
+    vga_printf(
+        "%s\n",
+        argv[1]
+    );
+}
+
+void command_show(int argc, char **argv) {
+    if (strcmpb(argv[1], "c")) {
+        /*vga_printf(
+            "~~  Conveying Verbatim Copies.\n\n"
+            "  You may convey verbatim copies of the Program's source code as you\n"
+            "receive it, in any medium, provided that you conspicuously and\n"
+            "appropriately publish on each copy an appropriate copyright notice;\n"
+            "keep intact all notices stating that this License and any\n"
+            "non-permissive terms added in accord with section 7 apply to the code;\n"
+            "keep intact all notices of the absence of any warranty; and give all\n"
+            "recipients a copy of this License along with the Program.\n\n"
+        );
+
+        vga_printf(
+            "~~ Conveying Modified Source Versions\n\n"
+            "  You may convey a work based on the Program, or the modifications to\n"
+            "produce it from the Program, in the form of source code under the\n"
+            "terms of section 4, provided that you also meet all of these conditions:\n"
+
+            "    a) The work must carry prominent notices stating that you modified\n"
+            "    it, and giving a relevant date.\n"
+
+            "    b) The work must carry prominent notices stating that it is\n"
+            "    released under this License and any conditions added under section\n"
+            "    7.  This requirement modifies the requirement in section 4 to\n"
+            "    'keep intact all notices'.\n"
+
+            "    c) You must license the entire work, as a whole, under this\n"
+            "    License to anyone who comes into possession of a copy.  This\n"
+            "    License will therefore apply, along with any applicable section 7\n"
+            "    additional terms, to the whole of the work, and all its parts,\n"
+            "    regardless of how they are packaged.  This License gives no\n"
+            "    permission to license the work in any other way, but it does not\n"
+            "    invalidate such permission if you have separately received it.\n"
+
+            "    d) If the work has interactive user interfaces, each must display\n"
+            "    Appropriate Legal Notices; however, if the Program has interactive\n"
+            "    interfaces that do not display Appropriate Legal Notices, your\n"
+            "    work need not make them do so.\n"
+        );
+
+        vga_printf("Read more at: 'https://www.gnu.org/licenses/gpl-3.0.en.html'\n");*/
+
+        vga_printf("Please see sections 4 & 5 at: 'https://www.gnu.org/licenses/gpl-3.0.en.html'\n");
+    } else if (strcmpb(argv[1], "w")) {
+        /*vga_printf(
+            "~~  Disclaimer of Warranty.\n\n"
+            "  THERE IS NO WARRANTY FOR THE PROGRAM, TO THE EXTENT PERMITTED BY\n"
+            "APPLICABLE LAW.  EXCEPT WHEN OTHERWISE STATED IN WRITING THE COPYRIGHT\n"
+            "HOLDERS AND/OR OTHER PARTIES PROVIDE THE PROGRAM 'AS IS' WITHOUT WARRANTY\n"
+            "OF ANY KIND, EITHER EXPRESSED OR IMPLIED, INCLUDING, BUT NOT LIMITED TO,\n"
+            "THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR\n"
+            "PURPOSE.  THE ENTIRE RISK AS TO THE QUALITY AND PERFORMANCE OF THE PROGRAM\n"
+            "IS WITH YOU.  SHOULD THE PROGRAM PROVE DEFECTIVE, YOU ASSUME THE COST OF\n"
+            "ALL NECESSARY SERVICING, REPAIR OR CORRECTION.\n\n"
+        );
+
+        vga_printf("Read more at: 'https://www.gnu.org/licenses/gpl-3.0.en.html'\n");*/
+
+        vga_printf("Please see section 15 at: 'https://www.gnu.org/licenses/gpl-3.0.en.html'\n");
+    } else {
+        vga_printf("Invalid argument; please enter 'c' or 'w'\n");
+    }
 }
 
 static void __unknown_command(char* title) {
@@ -22,18 +109,14 @@ static void __unknown_command(char* title) {
 }
 
 void dispatch_command(int argc, char **argv) {
-    int i = 0;
-    
-    for (;;) {
+    for (
+        int i = 0;
+        i <= sizeof(commands) / sizeof(shell_command_t);
+        i++
+    ) {
         if (strcmpb(commands[i].name, argv[0])) {
             commands[i].handler(argc, argv);
             return;
-        }
-
-        i++;
-
-        if (i >= sizeof(commands) / sizeof(shell_command_t)) {
-            break;
         }
     }
 

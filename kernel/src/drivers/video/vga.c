@@ -34,6 +34,7 @@ static void __update_cursor() {
 }
 
 static void vga_output_putchar(char c, void *context) {
+    if (cursor >= VGA_MAX_CURSOR_POS) return;
     vga_putch(c);
 }
 
@@ -152,6 +153,7 @@ void vga_set_cursor(int position) {
             break;
 
         case VGA_CURSOR_RIGHT:
+            //if (vga[cursor+2] == '\0') return;
             cursor += 2;
             break;
 
