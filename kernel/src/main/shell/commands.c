@@ -1,6 +1,8 @@
 #include <main/shell/commands.h>
 #include <drivers/video/vga.h>
 
+#include <arch/x86_64/boot_data.h>
+
 void command_lol(int argc, char **argv) {
     vga_printf("lol\n");
 }
@@ -20,7 +22,7 @@ void command_clear(int argc, char **argv) {
     vga_clear();
 }
 
-void command_info(int argc, char **argv) {
+void command_sysinfo(int argc, char **argv) {
     vga_printf(
         "\n"
         "OS Name:         Liam's lolOS\n"
@@ -29,6 +31,25 @@ void command_info(int argc, char **argv) {
         "System Type:     x64-based PC\n"
         "BIOS Version:    SeaBIOS (version rel-1.17.0)\n"
         "\n"
+    );
+}
+
+void command_bootinfo(int argc, char **argv) {
+    boot_info_t *boot_info = (boot_info_t*)0x6000;
+
+    vga_printf(
+        "\n"
+        "Boot Drive #:     0x%X\n"
+        "Memory Map Addr:  0x%X\n"
+        "Memory Map Count: 0x%X\n"
+        "Kernel Addr:      0x%X\n"
+        "Kernel Size:      0x%X\n"
+        "\n",
+        boot_info->boot_drive,
+        boot_info->memory_map_address,
+        boot_info->memory_map_count,
+        boot_info->kernel_address,
+        boot_info->kernel_size
     );
 }
 

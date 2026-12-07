@@ -10,7 +10,9 @@
 
 static shell_input_t shell_input;
 
-static char command_history[128][64];
+#define COMMAND_HISTORY_SIZE 128
+
+static char command_history[COMMAND_HISTORY_SIZE][64];
 static int command_history_cursor = 0;
 static int command_history_limit = 0;
 
@@ -97,17 +99,15 @@ static void shell_handle_char(char c) {
             return;
         
         case '\n':
-            // __clear_buffer();
-            // vga_putch(c);
-            // vga_printf("@s > ");
-
             vga_putch(c);
 
             shell_parse_input(shell_input.buffer);
 
-            command_history_limit++;
-            memcpy(command_history[command_history_limit], shell_input.buffer, 64);
-            command_history_cursor = command_history_limit;
+            if (!strcmpb(shell_input.buffer, "")) {
+                command_history_limit = (command_history_limit + 1) % COMMAND_HISTORY_SIZE;
+                memcpy(command_history[command_history_limit], shell_input.buffer, 64);
+                command_history_cursor = command_history_limit;
+            }
 
             //vga_printf(command_history[command_history_limit]);
 
@@ -178,7 +178,7 @@ static void shell_handle_scancode(
 
                     for (int i = 0; i < 64; i++) {
                         if (command_history[command_history_cursor][i] == 0) {
-                            command_history_cursor--;
+                            command_history_cursor = (command_history_cursor - 1) % COMMAND_HISTORY_SIZE;
                             return;
                         }
 

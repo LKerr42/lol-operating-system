@@ -1,8 +1,6 @@
 [bits 64]
 section .boot.text
 
-BOOT_INFO_ADDR      equ 0x6000
-
 extern __kernel_temp_addr
 extern __kernel_load_addr
 extern __kernel_size

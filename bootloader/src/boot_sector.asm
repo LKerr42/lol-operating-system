@@ -1,6 +1,8 @@
 [bits 16]
 section .boot.sector
 
+BOOT_INFO_ADDR      equ 0x6000
+
 EXTERN __loadable_sectors_count
 
 start:
