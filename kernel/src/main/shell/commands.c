@@ -23,6 +23,8 @@ void command_clear(int argc, char **argv) {
 }
 
 void command_sysinfo(int argc, char **argv) {
+    boot_info_t *boot_info = (boot_info_t*)0x6000;
+
     vga_printf(
         "\n"
         "OS Name:         Liam's lolOS\n"
@@ -32,25 +34,70 @@ void command_sysinfo(int argc, char **argv) {
         "BIOS Version:    SeaBIOS (version rel-1.17.0)\n"
         "\n"
     );
+
+    vga_printf(
+        "Boot Drive #:    0x%X\n"
+        "Kernel Addr:     0x%X\n"
+        "Kernel Size:     0x%X\n"
+        "\n",
+        boot_info->boot_drive,
+        boot_info->kernel_address,
+        boot_info->kernel_size
+    );
 }
 
 void command_bootinfo(int argc, char **argv) {
     boot_info_t *boot_info = (boot_info_t*)0x6000;
+    boot_info_desc_t *mem_desc = (boot_info_desc_t*)boot_info->memory_map_address;
 
     vga_printf(
         "\n"
-        "Boot Drive #:     0x%X\n"
         "Memory Map Addr:  0x%X\n"
         "Memory Map Count: 0x%X\n"
-        "Kernel Addr:      0x%X\n"
-        "Kernel Size:      0x%X\n"
         "\n",
-        boot_info->boot_drive,
         boot_info->memory_map_address,
-        boot_info->memory_map_count,
-        boot_info->kernel_address,
-        boot_info->kernel_size
+        boot_info->memory_map_count
     );
+
+    for (int i = 0; i < *(uint64_t*)boot_info->memory_map_count; i++) {
+        int cursor = 0;
+
+        if (mem_desc[i].length == 0) continue;
+
+        cursor +=
+            vga_printf(
+                "Base Address: 0x%X ",
+                mem_desc[i].base_address
+            );
+
+        while (cursor != 26) {
+            vga_putch(' ');
+            cursor++;
+        }
+
+        cursor +=
+            vga_printf(
+                "Length: 0x%X ",
+                mem_desc[i].length
+            );
+
+        while (cursor != 45) {
+            vga_putch(' ');
+            cursor++;
+        }
+
+        vga_printf(
+            "Type: 0x%X  ",
+            mem_desc[i].type
+        );
+
+        vga_printf(
+            "ACPI Ext Att: 0x%X\n",
+            mem_desc[i].ACPI_ext_att
+        );
+    }
+
+    vga_putch('\n');
 }
 
 void command_echo(int argc, char **argv) {
@@ -103,7 +150,10 @@ void command_show(int argc, char **argv) {
 
         vga_printf("Read more at: 'https://www.gnu.org/licenses/gpl-3.0.en.html'\n");*/
 
-        vga_printf("Please see sections 4 & 5 at: 'https://www.gnu.org/licenses/gpl-3.0.en.html'\n");
+        vga_printf(
+            "~~  Conveying Verbatim Copies and Modified Source Versions Information.\n\n"
+            "Please see sections 4 & 5 at: 'https://www.gnu.org/licenses/gpl-3.0.en.html'\n"
+        );
     } else if (strcmpb(argv[1], "w")) {
         /*vga_printf(
             "~~  Disclaimer of Warranty.\n\n"
@@ -119,7 +169,10 @@ void command_show(int argc, char **argv) {
 
         vga_printf("Read more at: 'https://www.gnu.org/licenses/gpl-3.0.en.html'\n");*/
 
-        vga_printf("Please see section 15 at: 'https://www.gnu.org/licenses/gpl-3.0.en.html'\n");
+        vga_printf(
+            "~~  Disclaimer of Warranty.\n\n"
+            "Please see section 15 at: 'https://www.gnu.org/licenses/gpl-3.0.en.html'\n"
+        );
     } else {
         vga_printf("Invalid argument; please enter 'c' or 'w'\n");
     }

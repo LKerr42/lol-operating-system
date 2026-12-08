@@ -124,6 +124,7 @@ int vformat(output_format_t *out_format, size_t size, const char *format, va_lis
             }
         } else {
             output_char(out_format, *format);
+            written++;
         }
 
         if (written >= size) {
