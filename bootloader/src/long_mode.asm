@@ -7,8 +7,6 @@ extern __kernel_size
 
 extern kernel_entry
 
-global BOOT_INFO_ADDR
-
 _long_mode_main:
     ; segment registers
     mov ax, DATA_SEG_64

@@ -1,29 +1,29 @@
 [bits 32]
 section .boot.text
 
-SIZEOF_PAGE_TABLE equ 4096
-
-PML4T_ADDR equ 0x1000
-PDPT_ADDR equ 0x2000
-PDT_ADDR equ 0x3000
-PT_ADDR equ 0x4000
+PML4T_ADDR      equ 0x1000
+PDPT_ADDR       equ 0x2000
+PDT_ADDR        equ 0x3000
+PT_ADDR         equ 0x4000
 
 ; the page table only uses certain parts of the actual address
-PT_ADDR_MASK equ 0xFFFFF000
-PT_PRESENT equ 1                 ; marks the entry as in use
-PT_READABLE equ 2                ; marks the entry as r/w
+PT_ADDR_MASK    equ 0xFFFFF000
+PT_PRESENT      equ 1                 ; marks the entry as in use
+PT_READABLE     equ 2                ; marks the entry as r/w
 
-ENTRIES_PER_PT equ 512 ; 512. 1 PTE maps 4 KiB (4,096 bytes), 1 Full Page Table (1,024 PTEs) maps 4 MiB.
+ENTRIES_PER_PT  equ 512 ; 512. 1 PTE maps 4 KiB (4,096 bytes), 1 Full Page Table (1,024 PTEs) maps 4 MiB.
 SIZEOF_PT_ENTRY equ 8
-PAGE_SIZE equ 0x1000
+PAGE_SIZE       equ 0x1000 ; 4096 Bytes
 
-CR4_PAE_ENABLE equ 1 << 5
+CR4_PAE_ENABLE  equ 1 << 5
 
-EFER_MSR equ 0xC0000080
-EFER_LM_ENABLE equ 1 << 8
+EFER_MSR        equ 0xC0000080
+EFER_LM_ENABLE  equ 1 << 8
 
-CODE_SEG_64         equ gdt_code_64 - gdt_start
-DATA_SEG_64         equ gdt_data_64 - gdt_start
+CODE_SEG_64     equ gdt_code_64 - gdt_start
+DATA_SEG_64     equ gdt_data_64 - gdt_start
+
+global PAGE_SIZE
 
 _protected_mode_main:
     mov ax, DATA_SEG_32
@@ -95,7 +95,7 @@ set_pages:
     mov cr3, edi
 
     xor eax, eax
-    mov ecx, (SIZEOF_PAGE_TABLE * 4) / 4
+    mov ecx, (PAGE_SIZE * 4) / 4
 
     cld
     rep stosd

@@ -20,7 +20,7 @@ static char argv_buffer[2][64];
 static char** argv_ptr;
 
 static void welcome_message() {
-    vga_clear();
+    //vga_clear();
 
     vga_printf("lolOS Operating System\n");
     vga_printf("Version 0.1; Copyright (C) 2026 Liam Kerr\n");

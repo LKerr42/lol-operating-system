@@ -3,6 +3,8 @@ section .boot.sector
 
 BOOT_INFO_ADDR      equ 0x6000
 
+global BOOT_INFO_ADDR
+
 EXTERN __loadable_sectors_count
 
 start:

@@ -3,6 +3,8 @@
 
 #include <arch/x86_64/boot_data.h>
 
+extern char BOOT_INFO_ADDR;
+
 void command_lol(int argc, char **argv) {
     vga_printf("lol\n");
 }
@@ -23,7 +25,7 @@ void command_clear(int argc, char **argv) {
 }
 
 void command_sysinfo(int argc, char **argv) {
-    boot_info_t *boot_info = (boot_info_t*)0x6000;
+    volatile boot_info_t *boot_info = (volatile boot_info_t *)&BOOT_INFO_ADDR;
 
     vga_printf(
         "\n"
@@ -47,8 +49,8 @@ void command_sysinfo(int argc, char **argv) {
 }
 
 void command_bootinfo(int argc, char **argv) {
-    boot_info_t *boot_info = (boot_info_t*)0x6000;
-    boot_info_desc_t *mem_desc = (boot_info_desc_t*)boot_info->memory_map_address;
+    volatile boot_info_t *boot_info = (volatile boot_info_t *)&BOOT_INFO_ADDR;
+    mem_info_entry_t *mem_desc = (mem_info_entry_t*)boot_info->memory_map_address;
 
     vga_printf(
         "\n"
@@ -62,7 +64,7 @@ void command_bootinfo(int argc, char **argv) {
     for (int i = 0; i < *(uint64_t*)boot_info->memory_map_count; i++) {
         int cursor = 0;
 
-        if (mem_desc[i].length == 0) continue;
+        //if (mem_desc[i].length == 0) continue;
 
         cursor +=
             vga_printf(

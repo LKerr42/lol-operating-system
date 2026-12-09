@@ -19,6 +19,6 @@ typedef struct {
     uint64_t length;
     uint32_t type;
     uint32_t ACPI_ext_att;
-}__attribute__((packed)) boot_info_desc_t;
+}__attribute__((packed)) mem_info_entry_t;
 
 #endif

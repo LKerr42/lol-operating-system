@@ -1,6 +1,6 @@
 #include <drivers/video/vga.h>
 #include <drivers/keyboard/ps2.h>
-#include <drivers/keyboard/keyboard.h>
+//#include <drivers/keyboard/keyboard.h>
 
 #include <arch/x86_64/boot_data.h>
 #include <arch/x86_64/cpu/cpu.h>
@@ -9,6 +9,8 @@
 #include <arch/x86_64/pic.h>
 
 #include <main/shell/shell.h>
+
+#include <mm/pmm.h>
 
 //#include <arch/x86_64/io.h>
 
@@ -25,6 +27,9 @@ void kernel_main(boot_info_t *boot_info) {
 
     //init state
     enable_interupts();
+
+    //initalise memory managment
+    init_PMM();
 
     //call shell and handle exit
     int shell_exit_code =
