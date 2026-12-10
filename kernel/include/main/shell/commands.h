@@ -21,6 +21,8 @@ void command_bootinfo(int argc, char **argv);
 void command_echo(int argc, char **argv);
 void command_show(int argc, char **argv);
 
+void command_bye(int argc, char **argv);
+
 static const shell_command_t commands[] = {
     {"lol",      "lol",                        command_lol},
     {"help",     "Display available commands", command_help},
@@ -28,7 +30,8 @@ static const shell_command_t commands[] = {
     {"sysinfo",  "Display system information", command_sysinfo},
     {"bootinfo", "Display boot information",   command_bootinfo},
     {"show",     "Display copyright (arg c) or warrant (arg w) info", command_show},
-    {"echo",     "Print supplied string",      command_echo}
+    {"echo",     "Print supplied string",      command_echo},
+    {"bye",      "Shut down the system",       command_bye}
 };
 
 void dispatch_command(int argc, char **argv);

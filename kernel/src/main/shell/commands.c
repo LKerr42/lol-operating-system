@@ -3,6 +3,7 @@
 #include <lib/stdio.h>
 
 #include <arch/x86_64/boot_data.h>
+#include <arch/x86_64/io.h>
 
 //extern char BOOT_INFO_ADDR;
 
@@ -183,6 +184,11 @@ void command_show(int argc, char **argv) {
     } else {
         printf("Invalid argument; please enter 'c' or 'w'\n");
     }
+}
+
+void command_bye(int argc, char **argv) {
+    printf("See ya!\n");
+    io_outw(0x604, 0x2000);
 }
 
 static void __unknown_command(char* title) {
