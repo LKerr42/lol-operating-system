@@ -65,9 +65,7 @@ void isr_handler(trap_frame_t* trap_frame) {
 
         switch (trap_frame->interrupt_num) { 
             case 32:
-                // Temporary debugging output
-                //vga_printch(".");
-
+                // Timer
                 break;
 
             case 33:

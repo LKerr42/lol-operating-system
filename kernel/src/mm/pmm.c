@@ -1,6 +1,5 @@
 #include <mm/pmm.h>
-
-#include <drivers/video/vga.h>
+#include <lib/stdio.h>
 
 boot_info_t *boot_info;
 
@@ -68,5 +67,5 @@ void init_PMM(boot_info_t *boot_info_ptr) {
 
     __init_bitmap();
 
-    //vga_printf("%X\n", *(uint64_t*)boot_info->memory_map_count);
+    //printf("%X\n", *(uint64_t*)boot_info->memory_map_count);
 }

@@ -3,7 +3,6 @@
 
 #include <lib/stdio.h>
 
-//#include <drivers/video/vga.h>
 #include <drivers/keyboard/keyboard.h>
 
 #include <stdint.h>
@@ -66,12 +65,6 @@ static void shell_parse_input(char* input) {
 
     argv_ptr[0] = argv_buffer[0];
     argv_ptr[1] = argv_buffer[1];
-
-    // vga_printf(
-    //     "%s\n%s\n", 
-    //     argv_buffer[0],
-    //     argv_buffer[1]
-    // );
     
     dispatch_command(2, argv_ptr);
 }
@@ -109,12 +102,8 @@ static void shell_handle_char(char c) {
                 command_history_cursor = command_history_limit;
             }
 
-            //vga_printf(command_history[command_history_limit]);
-
             __clear_buffer();
             __clear_argv_buffer();
-
-            //vga_printf(shell_input.buffer);
 
             printf("@s > ");
 
@@ -173,7 +162,6 @@ static void shell_handle_scancode(
 
             case 0x75: //up arrow, only for command scrolling
                 if (!(command_history_limit == 0 || command_history_cursor == 0)) {
-                    //vga_printf("%s\n", command_history[command_history_cursor]);
                     __clear_input_line();
 
                     for (int i = 0; i < 64; i++) {
@@ -187,12 +175,10 @@ static void shell_handle_scancode(
                         );
                     }
                 }
-                //vga_set_cursor(VGA_CURSOR_UP);
                 break;
 
             case 0x72: //down arrow, only for command scrolling
                 //__clear_input_line();
-                //vga_set_cursor(VGA_CURSOR_DOWN);
                 break;
 
             default:
@@ -211,7 +197,7 @@ static void shell_handle_scancode(
     if (c != 0) {
         shell_handle_char(c);
     } else {
-        //vga_printf("%X ", scancode);
+        //printf("%X ", scancode);
     }
 }
 

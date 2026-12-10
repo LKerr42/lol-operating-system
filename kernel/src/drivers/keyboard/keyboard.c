@@ -1,8 +1,6 @@
 #include <drivers/keyboard/keyboard.h>
 #include <drivers/keyboard/ps2.h>
 
-#include <drivers/video/vga.h>
-
 #include <arch/x86_64/io.h>
 
 #include <lib/string.h>

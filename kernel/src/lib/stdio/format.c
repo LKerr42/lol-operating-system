@@ -1,8 +1,6 @@
 #include <lib/stdio/format.h>
 #include <lib/stdio/number.h>
 
-#include <drivers/video/vga.h>
-
 int vformat(output_format_t *out_format, size_t size, const char *format, va_list ap) {
     size_t written = 0;
 

@@ -47,6 +47,7 @@ static void __remove_char(int pos) {
     vga[pos+1] = standard_format;
 }
 
+[[deprecated("Use printf() instead.")]]
 size_t vga_printf(const char *format, ...) {
     va_list args;
 
@@ -65,6 +66,7 @@ size_t vga_printf(const char *format, ...) {
     return chars_written;
 }
 
+[[deprecated("Use printf() instead.")]]
 void vga_print(const char* msg, int frmt) {
     int msgIndx = 0;
 
@@ -86,6 +88,7 @@ void vga_print(const char* msg, int frmt) {
     __update_cursor();
 }
 
+[[deprecated("Use putchar() instead.")]]
 void vga_printch(char *ch) {
     if (*ch == '\n') {
         cursor += 160 - (cursor % 160);
@@ -99,6 +102,7 @@ void vga_printch(char *ch) {
     __update_cursor();
 }
 
+[[deprecated("Use putchar() instead.")]]
 void vga_putch(char ch) {
     if (ch == '\n') {
         cursor += 160 - (cursor % 160);
@@ -126,7 +130,17 @@ void vga_newline() {
 
 void vga_output_putchar(char c, void *context) {
     if (cursor >= VGA_MAX_CURSOR_POS) return;
-    vga_putch(c);
+
+    if (c == '\n') {
+        cursor += 160 - (cursor % 160);
+    } else {
+        vga[cursor] = c;
+        vga[cursor+1] = standard_format;
+
+        cursor += 2;
+    }
+
+    __update_cursor();
 }
 
 void vga_backspace(void *context) { //TODO: add handling for backspacing into a new line
