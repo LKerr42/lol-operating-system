@@ -11,6 +11,12 @@ int vformat(output_format_t *out_format, size_t size, const char *format, va_lis
 
             char buffer[32];
             int fl_precision = 0, i = 0;
+            int prefix = 0;
+
+            if (*format == '#') {
+                prefix = 1;
+                format++;
+            }
 
             switch (*format) {
                 case '%':
@@ -28,6 +34,10 @@ int vformat(output_format_t *out_format, size_t size, const char *format, va_lis
                         0
                     );
 
+                    if (prefix && (buffer[0] != '-')) {
+                        written += output_char(out_format, '+');
+                    }
+
                     written +=
                         output_string(out_format, buffer);
                     break;
@@ -43,23 +53,18 @@ int vformat(output_format_t *out_format, size_t size, const char *format, va_lis
                         output_string(out_format, buffer);
                     break;
                 case 'x':
-                    int_to_string(
-                        buffer,
-                        va_arg(ap, unsigned int),
-                        16,
-                        0
-                    );
-
-                    written +=
-                        output_string(out_format, buffer);
-                    break;
                 case 'X':
                     int_to_string(
                         buffer,
                         va_arg(ap, unsigned int),
                         16,
-                        1
+                        (int)(*format == 'X')
                     );
+
+                    if (prefix) {
+                        written +=
+                            output_string(out_format, "0x");
+                    }
 
                     written +=
                         output_string(out_format, buffer);
@@ -73,6 +78,11 @@ int vformat(output_format_t *out_format, size_t size, const char *format, va_lis
                         0
                     );
 
+                    if (prefix) {
+                        written +=
+                            output_string(out_format, "0b");
+                    }
+
                     written +=
                         output_string(out_format, buffer);
                     break;
@@ -83,6 +93,10 @@ int vformat(output_format_t *out_format, size_t size, const char *format, va_lis
                         va_arg(ap, double),
                         3
                     );
+
+                    if (prefix && (buffer[0] != '-')) {
+                        written += output_char(out_format, '+');
+                    }
 
                     written +=
                         output_string(out_format, buffer);
@@ -103,6 +117,10 @@ int vformat(output_format_t *out_format, size_t size, const char *format, va_lis
                         va_arg(ap, double),
                         fl_precision
                     );
+
+                    if (prefix && (buffer[0] != '-')) {
+                        written += output_char(out_format, '+');
+                    }
 
                     written +=
                         output_string(out_format, buffer);

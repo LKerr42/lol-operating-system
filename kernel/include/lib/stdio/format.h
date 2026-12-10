@@ -19,7 +19,6 @@ typedef struct {
     void (*clear)(void *context);
 
     void *context;
-    void (*init_format)();
     const size_t MAX_BUFFER_SIZE;
 } output_format_t;
 

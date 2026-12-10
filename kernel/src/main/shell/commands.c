@@ -42,9 +42,9 @@ void command_sysinfo(int argc, char **argv) {
     );
 
     printf(
-        "Boot Drive #:    0x%X\n"
-        "Kernel Addr:     0x%X\n"
-        "Kernel Size:     0x%X\n"
+        "Boot Drive #:    %#X\n"
+        "Kernel Addr:     %#X\n"
+        "Kernel Size:     %#X\n"
         "\n",
         boot_info->boot_drive,
         boot_info->kernel_address,
@@ -60,8 +60,8 @@ void command_bootinfo(int argc, char **argv) {
 
     printf(
         "\n"
-        "Memory Map Addr:  0x%X\n"
-        "Memory Map Count: 0x%X\n"
+        "Memory Map Addr:  %#X\n"
+        "Memory Map Count: %#X\n"
         "\n",
         boot_info->memory_map_address,
         boot_info->memory_map_count
@@ -74,7 +74,7 @@ void command_bootinfo(int argc, char **argv) {
 
         cursor +=
             printf(
-                "Base Address: 0x%X ",
+                "Base Address: %#X ",
                 mem_desc[i].base_address
             );
 
@@ -85,7 +85,7 @@ void command_bootinfo(int argc, char **argv) {
 
         cursor +=
             printf(
-                "Length: 0x%X ",
+                "Length: %#X ",
                 mem_desc[i].length
             );
 
@@ -95,12 +95,12 @@ void command_bootinfo(int argc, char **argv) {
         }
 
         printf(
-            "Type: 0x%X  ",
+            "Type: %#X  ",
             mem_desc[i].type
         );
 
         printf(
-            "ACPI Ext Att: 0x%X\n",
+            "ACPI Ext Att: %#X\n",
             mem_desc[i].ACPI_ext_att
         );
     }
@@ -180,6 +180,14 @@ void command_show(int argc, char **argv) {
         printf(
             "~~  Disclaimer of Warranty.\n\n"
             "Please see section 15 at: 'https://www.gnu.org/licenses/gpl-3.0.en.html'\n"
+        );
+    } else if (strcmpb(argv[1], "-h") || strcmpb(argv[1], "--help")) {
+        printf(
+            "Useage: show [OPTION]\n"
+            "Options:\n"
+            "    c: Display copyright info\n"
+            "    w: Display warranty info\n"
+            "    -h, --help: Display help info\n\n"
         );
     } else {
         printf("Invalid argument; please enter 'c' or 'w'\n");

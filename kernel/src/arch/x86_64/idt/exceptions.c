@@ -17,10 +17,10 @@ void cpu_exception_handler(
 
     printf("Execption: %s\n", msg);
     printf("Vector: %u\n", vector);
-    printf("Error Code: 0x%X\n", err_code);
-    printf("RIP: 0x%X\n", rip);
-    printf("CS: 0x%X\n", cs);
-    printf("RFLAGS: 0b%b\n", rflags);
+    printf("Error Code: %#X\n", err_code);
+    printf("RIP: %#X\n", rip);
+    printf("CS: %#X\n", cs);
+    printf("RFLAGS: %#b\n", rflags);
 
     printf("================ SYSTEM HALTED ================\n");
 
