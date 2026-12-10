@@ -3,7 +3,7 @@
 
 #include <lib/stdio.h>
 
-#include <drivers/video/vga.h>
+//#include <drivers/video/vga.h>
 #include <drivers/keyboard/keyboard.h>
 
 #include <stdint.h>
@@ -20,14 +20,14 @@ static char argv_buffer[2][64];
 static char** argv_ptr;
 
 static void welcome_message() {
-    //vga_clear();
+    stdout_clear();
 
-    vga_printf("lolOS Operating System\n");
-    vga_printf("Version 0.1; Copyright (C) 2026 Liam Kerr\n");
-    vga_printf("~~  This is free software, and you are welcome to redistribute it\n");
-    vga_printf("~~  under certain conditions; type `show c' for details.\n");
-    vga_printf("~~  This program comes with ABSOLUTELY NO WARRANTY; for details type `show w'\n\n");
-    vga_printf("@s > ");
+    printf("lolOS Operating System\n");
+    printf("Version 0.1; Copyright (C) 2026 Liam Kerr\n");
+    printf("~~  This is free software, and you are welcome to redistribute it\n");
+    printf("~~  under certain conditions; type `show c' for details.\n");
+    printf("~~  This program comes with ABSOLUTELY NO WARRANTY; for details type `show w'\n\n");
+    printf("@s > ");
 }
 
 static void __clear_buffer() {
@@ -90,16 +90,16 @@ static void shell_handle_char(char c) {
             shell_input.cursor--;
             shell_input.length--;
 
-            vga_backspace(NULL);
+            removechar();
             
             return;
 
         case '\t': //tab
-            vga_printf("    ");
+            printf("    ");
             return;
         
         case '\n':
-            vga_putch(c);
+            putchar(c);
 
             shell_parse_input(shell_input.buffer);
 
@@ -116,7 +116,7 @@ static void shell_handle_char(char c) {
 
             //vga_printf(shell_input.buffer);
 
-            vga_printf("@s > ");
+            printf("@s > ");
 
             break;
 
@@ -125,7 +125,7 @@ static void shell_handle_char(char c) {
             shell_input.cursor++;
             shell_input.length++;
 
-            vga_putch(c);
+            putchar(c);
 
             break;
     }
@@ -138,7 +138,7 @@ static void __clear_input_line() {
         shell_input.cursor--;
         shell_input.length--;
 
-        vga_backspace(NULL);
+        removechar();
     }
 
     __clear_buffer();
@@ -157,7 +157,7 @@ static void shell_handle_scancode(
         switch (scancode) {
             case 0x6B: //left arrow
                 if (shell_input.length != 0) {
-                    vga_set_cursor(VGA_CURSOR_LEFT);
+                    stdout_movecursor(CURSOR_LEFT);
                     shell_input.cursor--;
                 }
 
@@ -165,7 +165,7 @@ static void shell_handle_scancode(
 
             case 0x74: //right arrow
                 if (shell_input.cursor != shell_input.length) {
-                    vga_set_cursor(VGA_CURSOR_RIGHT);
+                    stdout_movecursor(CURSOR_RIGHT);
                     shell_input.cursor++;
                 }
 

@@ -6,6 +6,11 @@
 
 #include <lib/string.h>
 
+#define CURSOR_LEFT     -1
+#define CURSOR_RIGHT    -2
+#define CURSOR_UP       -10
+#define CURSOR_DOWN     -20
+
 static const char keyboard_map[128] = {
     [0x1C] = 'a',
     [0x32] = 'b',
@@ -98,7 +103,16 @@ char scancode_to_ascii(
     int caps
 );
 
+void init_stdout();
+
 int snprintf(char* dest, size_t size, const char *format, ...);
 int vsnprintf(char* dest, size_t size, const char *format, va_list ap);
+
+int printf(const char *format, ...);
+void putchar(int c);
+void removechar();
+
+void stdout_movecursor(int pos);
+void stdout_clear();
 
 #endif

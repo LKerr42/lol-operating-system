@@ -2,10 +2,9 @@
 
 #include <drivers/video/vga.h>
 
-extern char PAGE_SIZE;
-extern char BOOT_INFO_ADDR;
+boot_info_t *boot_info;
 
-static int page_size;
+extern char PAGE_SIZE;
 
 static bitmap_info_t bitmap_info = {0};
 
@@ -32,7 +31,7 @@ static void __sort_by_address(mem_info_entry_t *map, int n) {
 }
 
 static void __calculate_bitmap_ranges() {
-    volatile boot_info_t *boot_info = (volatile boot_info_t *)&BOOT_INFO_ADDR;
+    //volatile boot_info_t *boot_info = (volatile boot_info_t *)&BOOT_INFO_ADDR;
     mem_info_entry_t *mem_desc = (mem_info_entry_t*)boot_info->memory_map_address;
 
     bitmap_info.map = mem_desc;
@@ -64,8 +63,10 @@ static void __init_bitmap() {
 
 }
 
-void init_PMM() {
+void init_PMM(boot_info_t *boot_info_ptr) {
+    boot_info = boot_info_ptr;
+
     __init_bitmap();
 
-    vga_printf("%X\n", bitmap_info.count_ptr);
+    //vga_printf("%X\n", *(uint64_t*)boot_info->memory_map_count);
 }

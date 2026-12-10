@@ -1,4 +1,3 @@
-#include <drivers/video/vga.h>
 #include <drivers/keyboard/ps2.h>
 //#include <drivers/keyboard/keyboard.h>
 
@@ -9,14 +8,15 @@
 #include <arch/x86_64/pic.h>
 
 #include <main/shell/shell.h>
+#include <lib/stdio.h>
 
 #include <mm/pmm.h>
 
 //#include <arch/x86_64/io.h>
 
-extern output_format_t vga_output;
+//extern output_format_t vga_output;
 
-void kernel_main(boot_info_t *boot_info) {
+void kernel_main(boot_info_t *boot_info_ptr) {
     //init tables
     init_GDT();
     init_IDT();
@@ -29,13 +29,13 @@ void kernel_main(boot_info_t *boot_info) {
     enable_interupts();
 
     //initalise memory managment
-    init_PMM();
+    init_PMM(boot_info_ptr);
 
     //call shell and handle exit
     int shell_exit_code =
             shell_main();
 
-    vga_printf("Shell exited with code: %i\n", shell_exit_code);
+    printf("Shell exited with code: %i\n", shell_exit_code);
 
     // halt
     for (;;) {

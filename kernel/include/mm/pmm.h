@@ -18,6 +18,6 @@ typedef struct {
     uint64_t reserved_end_addr;
 } bitmap_info_t;
 
-void init_PMM();
+void init_PMM(boot_info_t *boot_info_ptr);
 
 #endif

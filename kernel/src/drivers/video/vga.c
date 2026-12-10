@@ -4,6 +4,15 @@ static int cursor = 0;
 static volatile char *vga = (char *)0xB8000;
 static int standard_format = BG_BLUE | TXT_WHITE;
 
+const output_format_t vga_output = {
+    .putchar = vga_output_putchar,
+    .removechar = vga_backspace,
+    .cursormove = vga_set_cursor,
+    .clear = vga_clear,
+    .context = NULL,
+    .MAX_BUFFER_SIZE = (size_t)VGA_MAX_CURSOR_POS
+};
+
 static void __update_cursor() {
     __asm__ volatile (
         // Put cursor into BX
@@ -33,33 +42,10 @@ static void __update_cursor() {
     );
 }
 
-static void vga_output_putchar(char c, void *context) {
-    if (cursor >= VGA_MAX_CURSOR_POS) return;
-    vga_putch(c);
-}
-
 static void __remove_char(int pos) {
     vga[pos] = '\0';
     vga[pos+1] = standard_format;
 }
-
-void vga_backspace(void *context) { //TODO: add handling for backspacing into a new line
-    int i = cursor - 2;
-    while (vga[i] != '\0') {
-        vga[i] = vga[i+2];
-        i += 2;
-    }
-
-    cursor -= 2;
-
-    __update_cursor();
-}
-
-output_format_t vga_output = {
-    .putchar = vga_output_putchar,
-    .removechar = vga_backspace,
-    .context = NULL
-};
 
 size_t vga_printf(const char *format, ...) {
     va_list args;
@@ -126,7 +112,36 @@ void vga_putch(char ch) {
     __update_cursor();
 }
 
-void vga_clear() {
+void vga_set_std_format(int new_format) {
+    standard_format = new_format;
+}
+
+void vga_newline() {
+    cursor += 160 - (cursor % 160);
+}
+
+// ---------------------------- //
+// -- STANDARD OUT FUNCTIONS -- //
+// ---------------------------- //
+
+void vga_output_putchar(char c, void *context) {
+    if (cursor >= VGA_MAX_CURSOR_POS) return;
+    vga_putch(c);
+}
+
+void vga_backspace(void *context) { //TODO: add handling for backspacing into a new line
+    int i = cursor - 2;
+    while (vga[i] != '\0') {
+        vga[i] = vga[i+2];
+        i += 2;
+    }
+
+    cursor -= 2;
+
+    __update_cursor();
+}
+
+void vga_clear(void *context) {
     for (int i = 0; i < 4000; i++) {
         if (i % 2 == 0) {
             memset(
@@ -143,40 +158,32 @@ void vga_clear() {
         }
     }
 
-    vga_set_cursor(0);
+    vga_set_cursor(0, NULL);
 }
 
-void vga_set_cursor(int position) {
-    switch (position) {
-        case VGA_CURSOR_LEFT:
+void vga_set_cursor(int pos, void *context) {
+    switch (pos) {
+        case CURSOR_LEFT:
             cursor -= 2;
             break;
 
-        case VGA_CURSOR_RIGHT:
+        case CURSOR_RIGHT:
             //if (vga[cursor+2] == '\0') return;
             cursor += 2;
             break;
 
-        case VGA_CURSOR_UP:
+        case CURSOR_UP:
             cursor -= 160;
             break;
 
-        case VGA_CURSOR_DOWN:
+        case CURSOR_DOWN:
             cursor += 160;
             break;
 
         default:
-            cursor = position;
+            cursor = pos;
             break;
     }
 
     __update_cursor();
-}
-
-void vga_set_std_format(int new_format) {
-    standard_format = new_format;
-}
-
-void vga_newline() {
-    cursor += 160 - (cursor % 160);
 }

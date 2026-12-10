@@ -1,33 +1,36 @@
 #include <main/shell/commands.h>
-#include <drivers/video/vga.h>
+
+#include <lib/stdio.h>
 
 #include <arch/x86_64/boot_data.h>
 
-extern char BOOT_INFO_ADDR;
+//extern char BOOT_INFO_ADDR;
+
+extern boot_info_t *boot_info;
 
 void command_lol(int argc, char **argv) {
-    vga_printf("lol\n");
+    printf("lol\n");
 }
 
 void command_help(int argc, char **argv) {
-    vga_printf("Available commands:\n");
+    printf("Available commands:\n");
     for (
         int i = 0;
         i < sizeof(commands) / sizeof(shell_command_t);
         i++
     ) {
-        vga_printf("    '%s': %s\n", commands[i].name, commands[i].desc);
+        printf("    '%s': %s\n", commands[i].name, commands[i].desc);
     }
 }
 
 void command_clear(int argc, char **argv) {
-    vga_clear();
+    stdout_clear();
 }
 
 void command_sysinfo(int argc, char **argv) {
-    volatile boot_info_t *boot_info = (volatile boot_info_t *)&BOOT_INFO_ADDR;
+    //volatile boot_info_t *boot_info = (volatile boot_info_t *)&BOOT_INFO_ADDR;
 
-    vga_printf(
+    printf(
         "\n"
         "OS Name:         Liam's lolOS\n"
         "OS Version:      0.1\n"
@@ -37,7 +40,7 @@ void command_sysinfo(int argc, char **argv) {
         "\n"
     );
 
-    vga_printf(
+    printf(
         "Boot Drive #:    0x%X\n"
         "Kernel Addr:     0x%X\n"
         "Kernel Size:     0x%X\n"
@@ -49,10 +52,12 @@ void command_sysinfo(int argc, char **argv) {
 }
 
 void command_bootinfo(int argc, char **argv) {
-    volatile boot_info_t *boot_info = (volatile boot_info_t *)&BOOT_INFO_ADDR;
+    //volatile boot_info_t *boot_info = (volatile boot_info_t *)&BOOT_INFO_ADDR;
     mem_info_entry_t *mem_desc = (mem_info_entry_t*)boot_info->memory_map_address;
 
-    vga_printf(
+    //printf("%X\n", boot_info);
+
+    printf(
         "\n"
         "Memory Map Addr:  0x%X\n"
         "Memory Map Count: 0x%X\n"
@@ -67,43 +72,43 @@ void command_bootinfo(int argc, char **argv) {
         //if (mem_desc[i].length == 0) continue;
 
         cursor +=
-            vga_printf(
+            printf(
                 "Base Address: 0x%X ",
                 mem_desc[i].base_address
             );
 
         while (cursor != 26) {
-            vga_putch(' ');
+            putchar(' ');
             cursor++;
         }
 
         cursor +=
-            vga_printf(
+            printf(
                 "Length: 0x%X ",
                 mem_desc[i].length
             );
 
         while (cursor != 45) {
-            vga_putch(' ');
+            putchar(' ');
             cursor++;
         }
 
-        vga_printf(
+        printf(
             "Type: 0x%X  ",
             mem_desc[i].type
         );
 
-        vga_printf(
+        printf(
             "ACPI Ext Att: 0x%X\n",
             mem_desc[i].ACPI_ext_att
         );
     }
 
-    vga_putch('\n');
+    putchar('\n');
 }
 
 void command_echo(int argc, char **argv) {
-    vga_printf(
+    printf(
         "%s\n",
         argv[1]
     );
@@ -111,7 +116,7 @@ void command_echo(int argc, char **argv) {
 
 void command_show(int argc, char **argv) {
     if (strcmpb(argv[1], "c")) {
-        /*vga_printf(
+        /*printf(
             "~~  Conveying Verbatim Copies.\n\n"
             "  You may convey verbatim copies of the Program's source code as you\n"
             "receive it, in any medium, provided that you conspicuously and\n"
@@ -122,7 +127,7 @@ void command_show(int argc, char **argv) {
             "recipients a copy of this License along with the Program.\n\n"
         );
 
-        vga_printf(
+        printf(
             "~~ Conveying Modified Source Versions\n\n"
             "  You may convey a work based on the Program, or the modifications to\n"
             "produce it from the Program, in the form of source code under the\n"
@@ -150,14 +155,14 @@ void command_show(int argc, char **argv) {
             "    work need not make them do so.\n"
         );
 
-        vga_printf("Read more at: 'https://www.gnu.org/licenses/gpl-3.0.en.html'\n");*/
+        printf("Read more at: 'https://www.gnu.org/licenses/gpl-3.0.en.html'\n");*/
 
-        vga_printf(
+        printf(
             "~~  Conveying Verbatim Copies and Modified Source Versions Information.\n\n"
             "Please see sections 4 & 5 at: 'https://www.gnu.org/licenses/gpl-3.0.en.html'\n"
         );
     } else if (strcmpb(argv[1], "w")) {
-        /*vga_printf(
+        /*printf(
             "~~  Disclaimer of Warranty.\n\n"
             "  THERE IS NO WARRANTY FOR THE PROGRAM, TO THE EXTENT PERMITTED BY\n"
             "APPLICABLE LAW.  EXCEPT WHEN OTHERWISE STATED IN WRITING THE COPYRIGHT\n"
@@ -169,19 +174,19 @@ void command_show(int argc, char **argv) {
             "ALL NECESSARY SERVICING, REPAIR OR CORRECTION.\n\n"
         );
 
-        vga_printf("Read more at: 'https://www.gnu.org/licenses/gpl-3.0.en.html'\n");*/
+        printf("Read more at: 'https://www.gnu.org/licenses/gpl-3.0.en.html'\n");*/
 
-        vga_printf(
+        printf(
             "~~  Disclaimer of Warranty.\n\n"
             "Please see section 15 at: 'https://www.gnu.org/licenses/gpl-3.0.en.html'\n"
         );
     } else {
-        vga_printf("Invalid argument; please enter 'c' or 'w'\n");
+        printf("Invalid argument; please enter 'c' or 'w'\n");
     }
 }
 
 static void __unknown_command(char* title) {
-    vga_printf("'%s' is not recognised as a command; please try again.\n", title);
+    printf("'%s' is not recognised as a command; please try again.\n", title);
 }
 
 void dispatch_command(int argc, char **argv) {
