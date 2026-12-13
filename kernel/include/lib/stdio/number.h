@@ -16,4 +16,8 @@ size_t float_to_string(
     int precision
 );
 
+int string_to_int(
+    char *value
+);
+
 #endif

@@ -9,6 +9,11 @@ typedef struct {
     size_t cursor;
 } shell_input_t;
 
+typedef struct {
+    int exit_code;
+    int exit_flag;
+} shell_state_t;
+
 int shell_main();
 
 #endif

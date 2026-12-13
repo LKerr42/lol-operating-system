@@ -109,3 +109,28 @@ size_t float_to_string(
 
     return i;
 }
+
+int string_to_int(
+    char *value
+) {
+    int final;
+
+    int negitive = 0;
+
+    //handle negitive
+    if (*value == '-') {
+        negitive = 1;
+        value++;
+    }
+
+    while (*value != '\0') {
+        final *= 10;
+        final += (*value - '0');
+
+        value++;
+    }
+
+    if (negitive) final *= -1;
+
+    return final;
+}

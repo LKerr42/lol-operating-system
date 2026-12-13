@@ -9,6 +9,8 @@
 
 static shell_input_t shell_input;
 
+shell_state_t shell_state = {0};
+
 #define COMMAND_HISTORY_SIZE 128
 
 static char command_history[COMMAND_HISTORY_SIZE][64];
@@ -17,17 +19,6 @@ static int command_history_limit = 0;
 
 static char argv_buffer[2][64];
 static char** argv_ptr;
-
-static void welcome_message() {
-    stdout_clear();
-
-    printf("lolOS Operating System\n");
-    printf("Version 0.1; Copyright (C) 2026 Liam Kerr\n");
-    printf("~~  This is free software, and you are welcome to redistribute it\n");
-    printf("~~  under certain conditions; type `show c' for details.\n");
-    printf("~~  This program comes with ABSOLUTELY NO WARRANTY; for details type `show w'\n\n");
-    printf("@s > ");
-}
 
 static void __clear_buffer() {
     memset(
@@ -105,7 +96,9 @@ static void shell_handle_char(char c) {
             __clear_buffer();
             __clear_argv_buffer();
 
-            printf("@s > ");
+            if (!shell_state.exit_flag) {
+                printf("@s > ");
+            }
 
             break;
 
@@ -201,8 +194,19 @@ static void shell_handle_scancode(
     }
 }
 
+static void __welcome_message() {
+    stdout_clear();
+
+    printf("Liam Kerr's LoL Operating System\n");
+    printf("Version 0.1; Copyright (C) 2026 Liam Kerr\n");
+    printf("~~  This is free software, and you are welcome to redistribute it\n");
+    printf("~~  under certain conditions; type `show c' for details.\n");
+    printf("~~  This program comes with ABSOLUTELY NO WARRANTY; for details type `show w'\n\n");
+    printf("@s > ");
+}
+
 int shell_main() {
-    welcome_message();
+    __welcome_message();
     __clear_buffer();
 
     for (;;) {
@@ -210,6 +214,10 @@ int shell_main() {
 
         while (keyboard_buffer_pop(&scancode)) {
             keyboard_process_scancode(shell_handle_scancode, scancode);
+        }
+
+        if (shell_state.exit_flag) {
+            return shell_state.exit_code;
         }
 
         __asm__ volatile ("hlt");

@@ -30,7 +30,7 @@ void kernel_main(boot_info_t *boot_info_ptr) {
     int shell_exit_code =
             shell_main();
 
-    printf("Shell exited with code: %i\n", shell_exit_code);
+    printf("\ninfo > Shell exited with code %i\n", shell_exit_code);
 
     // halt
     for (;;) {

@@ -1,13 +1,14 @@
 #include <main/shell/commands.h>
+#include <main/shell/shell.h>
 
 #include <lib/stdio.h>
+#include <lib/stdio/number.h>
 
 #include <arch/x86_64/boot_data.h>
 #include <arch/x86_64/io.h>
 
-//extern char BOOT_INFO_ADDR;
-
 extern boot_info_t *boot_info;
+extern shell_state_t shell_state;
 
 void command_lol(int argc, char **argv) {
     printf("lol\n");
@@ -26,6 +27,14 @@ void command_help(int argc, char **argv) {
 
 void command_clear(int argc, char **argv) {
     stdout_clear();
+}
+
+void command_welcome(int argc, char **argv) {
+    printf("Liam Kerr's LoL Operating System\n");
+    printf("Version 0.1; Copyright (C) 2026 Liam Kerr\n");
+    printf("~~  This is free software, and you are welcome to redistribute it\n");
+    printf("~~  under certain conditions; type `show c' for details.\n");
+    printf("~~  This program comes with ABSOLUTELY NO WARRANTY; for details type `show w'\n\n");
 }
 
 void command_sysinfo(int argc, char **argv) {
@@ -192,6 +201,11 @@ void command_show(int argc, char **argv) {
     } else {
         printf("Invalid argument; please enter 'c' or 'w'\n");
     }
+}
+
+void command_exit(int argc, char **argv) {
+    shell_state.exit_code = string_to_int(argv[1]);
+    shell_state.exit_flag = 1;
 }
 
 void command_bye(int argc, char **argv) {

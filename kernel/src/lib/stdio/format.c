@@ -52,6 +52,7 @@ int vformat(output_format_t *out_format, size_t size, const char *format, va_lis
                     written +=
                         output_string(out_format, buffer);
                     break;
+                case 'p':
                 case 'x':
                 case 'X':
                     int_to_string(
@@ -61,7 +62,7 @@ int vformat(output_format_t *out_format, size_t size, const char *format, va_lis
                         (int)(*format == 'X')
                     );
 
-                    if (prefix) {
+                    if (prefix || *format == 'p') {
                         written +=
                             output_string(out_format, "0x");
                     }

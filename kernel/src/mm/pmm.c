@@ -53,7 +53,7 @@ static void __calculate_bitmap_ranges() {
 
     __sort_by_address(bitmap_info.map, *bitmap_info.count_ptr);
 
-
+    
 }
 
 static void __init_bitmap() {
