@@ -195,7 +195,7 @@ static void shell_handle_scancode(
 }
 
 static void __welcome_message() {
-    stdout_clear();
+    //stdout_clear();
 
     printf("Liam Kerr's LoL Operating System\n");
     printf("Version 0.1; Copyright (C) 2026 Liam Kerr\n");

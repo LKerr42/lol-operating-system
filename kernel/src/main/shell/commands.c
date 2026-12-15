@@ -10,6 +10,8 @@
 extern boot_info_t *boot_info;
 extern shell_state_t shell_state;
 
+extern char BITMAP_PTR;
+
 void command_lol(int argc, char **argv) {
     printf("lol\n");
 }
@@ -69,11 +71,15 @@ void command_bootinfo(int argc, char **argv) {
 
     printf(
         "\n"
-        "Memory Map Addr:  %#X\n"
-        "Memory Map Count: %#X\n"
+        "Memory Map Addr:      %#X\n"
+        "Memory Map Count:     %#X\n"
+        "Reserved Memory Size: %#X\n"
+        "Bitmap Addr:          %#X\n"
         "\n",
         boot_info->memory_map_address,
-        boot_info->memory_map_count
+        boot_info->memory_map_count,
+        boot_info->reserved_mem_size,
+        (uint8_t*)(uintptr_t)&BITMAP_PTR
     );
 
     for (int i = 0; i < *(uint64_t*)boot_info->memory_map_count; i++) {

@@ -12,6 +12,8 @@ typedef struct {
 
     uint64_t kernel_address;
     uint64_t kernel_size;
+
+    uint64_t reserved_mem_size;
 }__attribute__((packed)) boot_info_t;
 
 typedef struct {

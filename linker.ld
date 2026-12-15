@@ -106,6 +106,16 @@ SECTIONS
         __bss_end = .;
     }
 
+    .bitmap ALIGN(4K) (NOLOAD) :
+        AT(__kernel_lma_start + (ADDR(.bitmap) - 0x100000))
+    {
+        __bitmap_start = .;
+
+        *(.bitmap)
+
+        __bitmap_end = .;
+    }
+
     __kernel_end = .;
 
     /* Kernel file size, excluding BSS. */
@@ -125,6 +135,9 @@ SECTIONS
 
     /* Number of additional sectors for the BIOS to load (bootloader size + kernel size - 1) */
     __loadable_sectors_count = __boot_sectors + __kernel_sectors - 1;
+
+    /* Size of the reserved portion of memory, kernel + bss + bitmap */
+    __reserved_memory_size = __kernel_end - __kernel_start;
 
     /*
      * Sections that aren't needed in the initial kernel image.

@@ -4,6 +4,7 @@ section .boot.text
 extern __kernel_temp_addr
 extern __kernel_load_addr
 extern __kernel_size
+extern __reserved_memory_size
 
 extern kernel_entry
 
@@ -51,6 +52,8 @@ populate_boot_info:
     mov qword [BOOT_INFO_ADDR + 24], __kernel_load_addr
 
     mov qword [BOOT_INFO_ADDR + 32], __kernel_size
+
+    mov qword [BOOT_INFO_ADDR + 40], __reserved_memory_size
 
     ret
 

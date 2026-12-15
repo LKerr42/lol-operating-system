@@ -2,6 +2,7 @@
 #define PMM_H
 
 #define E820_USABLE 1
+#define PAGE_SIZE 4096
 
 #include <stdint.h>
 #include <arch/x86_64/boot_data.h>
@@ -11,7 +12,7 @@ typedef struct {
     uint64_t *count_ptr;
     
     uint8_t *bitmap;
-    uint32_t page_size;
+    uint64_t bitmap_size;
 
     uint64_t max_pfn;
     uint64_t reserved_start_addr; 

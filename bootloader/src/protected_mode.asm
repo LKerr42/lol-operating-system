@@ -23,8 +23,6 @@ EFER_LM_ENABLE  equ 1 << 8
 CODE_SEG_64     equ gdt_code_64 - gdt_start
 DATA_SEG_64     equ gdt_data_64 - gdt_start
 
-global PAGE_SIZE
-
 _protected_mode_main:
     mov ax, DATA_SEG_32
 	mov ds, ax
