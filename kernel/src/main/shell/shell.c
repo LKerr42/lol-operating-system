@@ -74,7 +74,7 @@ static void shell_handle_char(char c) {
             shell_input.cursor--;
             shell_input.length--;
 
-            removechar();
+            putchar(c);
             
             return;
 
@@ -120,7 +120,7 @@ static void __clear_input_line() {
         shell_input.cursor--;
         shell_input.length--;
 
-        removechar();
+        putchar('\b');
     }
 
     __clear_buffer();

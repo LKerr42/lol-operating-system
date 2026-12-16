@@ -2,10 +2,12 @@
 #define PMM_H
 
 #define E820_USABLE 1
-#define PAGE_SIZE 4096
+//#define PAGE_SIZE 4096
 
 #include <stdint.h>
 #include <arch/x86_64/boot_data.h>
+
+#include <mm/paging.h>
 
 typedef struct {
     mem_info_entry_t *map;

@@ -79,7 +79,7 @@ static void __calculate_bitmap_ranges() {
 
     bitmap_info.max_pfn = (max_address + PAGE_SIZE - 1) >> 12;
 
-    printf("%i\n", bitmap_info.max_pfn / 8);
+    //printf("%i\n", bitmap_info.max_pfn / 8);
 }
 
 static void __init_bitmap() {

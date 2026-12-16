@@ -51,7 +51,7 @@ void vga_set_std_format(int new_format);
 
 void vga_set_cursor(int position, void *context);
 void vga_output_putchar(char c, void *context);
-void vga_backspace(void *context);
+void vga_backspace();
 void vga_clear(void *context);
 
 extern const output_format_t vga_output;

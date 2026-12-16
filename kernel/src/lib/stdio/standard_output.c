@@ -33,10 +33,6 @@ void putchar(int c) {
     stdout->putchar(c, stdout->context);
 }
 
-void removechar() {
-    stdout->removechar(stdout->context);
-}
-
 void stdout_movecursor(int pos) {
     stdout->cursormove(pos, stdout->context);
 }

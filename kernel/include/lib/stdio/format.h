@@ -14,7 +14,6 @@ typedef struct {
 
 typedef struct {
     void (*putchar)(char c, void *context);
-    void (*removechar)(void *context);
     void (*cursormove)(int pos, void *context);
     void (*clear)(void *context);
 

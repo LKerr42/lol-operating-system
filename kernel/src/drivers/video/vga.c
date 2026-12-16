@@ -6,9 +6,7 @@ static int standard_format = BG_BLUE | TXT_WHITE;
 
 const output_format_t vga_output = {
     .putchar = vga_output_putchar,
-    .removechar = vga_backspace,
     .cursormove = vga_set_cursor,
-    .clear = vga_clear,
     .context = NULL,
     .MAX_BUFFER_SIZE = (size_t)VGA_MAX_CURSOR_POS
 };
@@ -133,6 +131,8 @@ void vga_output_putchar(char c, void *context) {
 
     if (c == '\n') {
         cursor += 160 - (cursor % 160);
+    } else if (c == '\b') { 
+        vga_backspace();
     } else {
         vga[cursor] = c;
         vga[cursor+1] = standard_format;
@@ -143,7 +143,7 @@ void vga_output_putchar(char c, void *context) {
     __update_cursor();
 }
 
-void vga_backspace(void *context) { //TODO: add handling for backspacing into a new line
+void vga_backspace() { //TODO: add handling for backspacing into a new line
     int i = cursor - 2;
     while (vga[i] != '\0') {
         vga[i] = vga[i+2];
