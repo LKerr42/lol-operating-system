@@ -32,11 +32,3 @@ int printf(const char *format, ...) {
 void putchar(int c) {
     stdout->putchar(c, stdout->context);
 }
-
-void stdout_movecursor(int pos) {
-    stdout->cursormove(pos, stdout->context);
-}
-
-void stdout_clear() {
-    stdout->clear(stdout->context);
-}

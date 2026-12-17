@@ -14,8 +14,6 @@ typedef struct {
 
 typedef struct {
     void (*putchar)(char c, void *context);
-    void (*cursormove)(int pos, void *context);
-    void (*clear)(void *context);
 
     void *context;
     const size_t MAX_BUFFER_SIZE;

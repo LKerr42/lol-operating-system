@@ -6,7 +6,6 @@ static int standard_format = BG_BLUE | TXT_WHITE;
 
 const output_format_t vga_output = {
     .putchar = vga_output_putchar,
-    .cursormove = vga_set_cursor,
     .context = NULL,
     .MAX_BUFFER_SIZE = (size_t)VGA_MAX_CURSOR_POS
 };
@@ -122,22 +121,74 @@ void vga_newline() {
     cursor += 160 - (cursor % 160);
 }
 
+// -- Escape Control handling -- //
+
+static int control_enabled = 0;
+static char control_command_buffer[16] = {0};
+
+static void __wipe_control_cmd_buff() {
+    memset(control_command_buffer, 0, 16);
+}
+
+static inline void __end_sequence() {
+    control_enabled = 0;
+    __wipe_control_cmd_buff();
+}
+
+static void __vga_handle_control_char(char c) {
+    if (c == '[' || c == 0x1B) return; 
+    
+    chrcat(control_command_buffer, c);
+
+    if (strcmpb(control_command_buffer, "m")) {
+        __end_sequence();
+    } else if (strcmpb(control_command_buffer, "2J")) {
+        vga_clear();
+        __end_sequence();
+    } else if (strcmpb(control_command_buffer, "H")) {
+        vga_set_cursor(0);
+        __end_sequence();
+    } else if (strcmpb(control_command_buffer, "C")) {
+        vga_set_cursor(CURSOR_RIGHT);
+        __end_sequence();
+    } else if (strcmpb(control_command_buffer, "D")) {
+        vga_set_cursor(CURSOR_LEFT);
+        __end_sequence();
+    }
+
+    if (strlen(control_command_buffer) == 16) {
+        __end_sequence();
+    }
+}
+
 // ---------------------------- //
 // -- STANDARD OUT FUNCTIONS -- //
 // ---------------------------- //
 
+static void __vga_place_char(char ch) {
+    vga[cursor] = ch;
+    vga[cursor+1] = standard_format;
+
+    cursor += 2;
+}
+
 void vga_output_putchar(char c, void *context) {
     if (cursor >= VGA_MAX_CURSOR_POS) return;
 
-    if (c == '\n') {
+    if (control_enabled) {
+        __vga_handle_control_char(c);
+
+        return;
+    }
+
+    if (c == 0x1B) {
+        control_enabled = 1;
+    } else if (c == '\n') {
         cursor += 160 - (cursor % 160);
     } else if (c == '\b') { 
         vga_backspace();
     } else {
-        vga[cursor] = c;
-        vga[cursor+1] = standard_format;
-
-        cursor += 2;
+        __vga_place_char(c);
     }
 
     __update_cursor();
@@ -155,7 +206,7 @@ void vga_backspace() { //TODO: add handling for backspacing into a new line
     __update_cursor();
 }
 
-void vga_clear(void *context) {
+void vga_clear() {
     for (int i = 0; i < 4000; i++) {
         if (i % 2 == 0) {
             memset(
@@ -172,10 +223,10 @@ void vga_clear(void *context) {
         }
     }
 
-    vga_set_cursor(0, NULL);
+    vga_set_cursor(0);
 }
 
-void vga_set_cursor(int pos, void *context) {
+void vga_set_cursor(int pos) {
     switch (pos) {
         case CURSOR_LEFT:
             cursor -= 2;

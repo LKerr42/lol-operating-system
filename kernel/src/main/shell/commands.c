@@ -28,7 +28,7 @@ void command_help(int argc, char **argv) {
 }
 
 void command_clear(int argc, char **argv) {
-    stdout_clear();
+    printf("\x1b[2J\x1b[H");
 }
 
 void command_welcome(int argc, char **argv) {

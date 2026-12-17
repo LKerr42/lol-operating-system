@@ -139,7 +139,9 @@ static void shell_handle_scancode(
         switch (scancode) {
             case 0x6B: //left arrow
                 if (shell_input.length != 0) {
-                    stdout_movecursor(CURSOR_LEFT);
+                    //stdout_movecursor(CURSOR_LEFT);
+                    printf("\x1b[D");
+
                     shell_input.cursor--;
                 }
 
@@ -147,7 +149,8 @@ static void shell_handle_scancode(
 
             case 0x74: //right arrow
                 if (shell_input.cursor != shell_input.length) {
-                    stdout_movecursor(CURSOR_RIGHT);
+                    //stdout_movecursor(CURSOR_RIGHT);
+                    printf("\x1b[C");
                     shell_input.cursor++;
                 }
 

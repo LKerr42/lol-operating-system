@@ -49,10 +49,10 @@ void vga_newline();
 
 void vga_set_std_format(int new_format);
 
-void vga_set_cursor(int position, void *context);
+void vga_set_cursor(int position);
 void vga_output_putchar(char c, void *context);
 void vga_backspace();
-void vga_clear(void *context);
+void vga_clear();
 
 extern const output_format_t vga_output;
 

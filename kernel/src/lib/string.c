@@ -93,6 +93,12 @@ void* strrev(void* dst, size_t size) {
     return dst;
 }
 
+int chrcat(char* str, char c) {
+    size_t len = strlen(str);
+    str[len] = c;          // Replace '\0' with c
+    str[len + 1] = '\0';    // Add the new null terminator
+}
+
 int is_alpha(char c) {
     return (c >= 'a' && c <= 'z') ||
             (c >= 'A' && c <= 'Z');
